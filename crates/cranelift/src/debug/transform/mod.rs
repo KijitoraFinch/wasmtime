@@ -3,10 +3,11 @@ use self::simulate::generate_simulated_dwarf;
 use self::unit::clone_unit;
 use crate::debug::Compilation;
 use crate::debug::gc::build_dependencies;
+use crate::prelude::*;
 use cranelift_codegen::isa::TargetIsa;
 use gimli::{DwarfPackage, LittleEndian, Section, write};
-use std::collections::HashSet;
 use synthetic::ModuleSyntheticUnit;
+use wasmtime_environ::collections::oom_abort::HashSet;
 use wasmtime_environ::error::Error;
 use wasmtime_environ::{
     DefinedFuncIndex, ModuleTranslation, PrimaryMap, StaticModuleIndex, Tunables, prelude::*,

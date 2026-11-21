@@ -24,6 +24,8 @@
 //! An instantiation's arguments are always exports of instances created before
 //! it, so the DFG is a DAG and one pass reaches the fixpoint.
 
+use crate::collections::oom_abort::HashMap;
+use crate::collections::oom_abort::hash_map::Entry;
 use crate::compile::ModuleTranslation;
 use crate::component::ExportItem;
 use crate::component::dfg::{
@@ -33,8 +35,6 @@ use crate::prelude::*;
 use crate::union_find::UnionFind;
 use crate::{EntityIndex, EntityRef, FuncIndex, PrimaryMap, SecondaryMap, StaticModuleIndex};
 use core::mem;
-use std::collections::HashMap;
-use std::collections::hash_map::Entry;
 
 /// An identity for the `vmctx` that a core definition's `VMFuncRef` carries.
 ///
@@ -441,7 +441,7 @@ mod tests {
         /// form: each block is sorted, and the blocks are ordered by their least
         /// member.
         fn blocks(&self, n: u32) -> Vec<Vec<u32>> {
-            let mut blocks = std::collections::BTreeMap::<u32, Vec<u32>>::new();
+            let mut blocks = alloc::collections::BTreeMap::<u32, Vec<u32>>::new();
             for i in 0..n {
                 let rep = self.representative(FuncIndex::from_u32(i)).as_u32();
                 blocks.entry(rep).or_default().push(i);

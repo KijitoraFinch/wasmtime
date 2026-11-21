@@ -1,3 +1,4 @@
+use crate::prelude::*;
 mod gc;
 pub(crate) mod stack_switching;
 
@@ -12,6 +13,9 @@ use crate::{
     BuiltinFunctionSignatures, Reachability, TRAP_ARRAY_OUT_OF_BOUNDS, TRAP_GC_HEAP_CORRUPT,
     TRAP_TABLE_OUT_OF_BOUNDS,
 };
+use core::iter::Peekable;
+use core::marker::PhantomData;
+use core::mem;
 use cranelift_codegen::cursor::FuncCursor;
 use cranelift_codegen::ir::condcodes::{FloatCC, IntCC};
 use cranelift_codegen::ir::immediates::{Ieee32, Ieee64, Imm64, V128Imm};
@@ -26,9 +30,6 @@ use cranelift_entity::{EntityRef, PrimaryMap, SecondaryMap};
 use cranelift_frontend::Variable;
 use cranelift_frontend::{FuncInstBuilder, FunctionBuilder};
 use smallvec::{SmallVec, smallvec};
-use std::iter::Peekable;
-use std::marker::PhantomData;
-use std::mem;
 use wasmparser::{
     BranchHint, FuncValidator, Operator, SectionLimitedIntoIter, WasmModuleResources,
 };
@@ -186,7 +187,7 @@ pub struct FuncEnvironment<'module_environment> {
     /// Translation state at the given point.
     pub(crate) stacks: FuncTranslationStacks,
 
-    ty_to_gc_layout: std::collections::HashMap<
+    ty_to_gc_layout: wasmtime_environ::collections::oom_abort::HashMap<
         wasmtime_environ::ModuleInternedTypeIndex,
         wasmtime_environ::GcLayout,
     >,
@@ -303,7 +304,7 @@ impl<'module_environment> FuncEnvironment<'module_environment> {
             entities: WasmEntities::default(),
             stacks: FuncTranslationStacks::new(),
 
-            ty_to_gc_layout: std::collections::HashMap::new(),
+            ty_to_gc_layout: wasmtime_environ::collections::oom_abort::HashMap::new(),
             gc_heap: None,
 
             heaps: PrimaryMap::default(),

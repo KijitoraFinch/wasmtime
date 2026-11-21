@@ -16,7 +16,7 @@ byte-array-literals = { workspace = true }
 bitflags = { workspace = true }
 
 [build-dependencies]
-wasm-encoder = { workspace = true }
+wasm-encoder = { workspace = true, features = ["std", "component-model"] }
 object = { workspace = true, default-features = false, features = ["archive", "std"] }
 
 [lib]

@@ -79,12 +79,10 @@ gc-copying = ["gc"]
 compile = [
   'gimli/write',
   'object/write_core',
-  'std',
   "dep:wasm-encoder",
-  "dep:wasmprinter",
 ]
 stack-switching = []
-threads = ['std']
+threads = []
 wmemcheck = ['std']
 std = [
   'anyhow/std',
@@ -94,6 +92,8 @@ std = [
   'wasmtime-core/std',
   'cpp_demangle?/std',
   'rustc-demangle?/std',
+  'dep:wasmprinter',
+  'wasm-encoder?/std',
 ]
 rr = [
   "component-model",

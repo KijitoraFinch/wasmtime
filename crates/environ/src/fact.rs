@@ -18,6 +18,7 @@
 //! their imports and then generating a core wasm module to implement all of
 //! that.
 
+use crate::collections::oom_abort::HashMap;
 use crate::component::dfg::{AdapterId, ComponentDfg, CoreDef};
 use crate::component::{
     AdapterOptions as AdapterOptionsDfg, CanonicalAbiInfo, ComponentTypesBuilder, FlatType,
@@ -30,7 +31,6 @@ use crate::{
     EntityRef, FuncIndex, GlobalIndex, IndexType, Memory, MemoryIndex, ModuleInternedTypeIndex,
     PrimaryMap, Trap, Tunables, WasmValType,
 };
-use std::collections::HashMap;
 use wasm_encoder::*;
 use wasmparser::WasmFeatures;
 

@@ -8,12 +8,12 @@
 //! operand stack depth in each frame by PC, with offsets to read
 //! those values off of the state in the stack frame.
 
+use crate::collections::oom_abort::{HashMap, hash_map::Entry};
 use crate::{
     FrameInstPos, FrameStackShape, FrameStateSlotOffset, FrameTableDescriptorIndex, FrameValType,
     FuncKey, ModulePC, WasmHeapTopType, WasmValType, prelude::*,
 };
 use object::{LittleEndian, U32};
-use std::collections::{HashMap, hash_map::Entry};
 
 /// Builder for a stackslot descriptor.
 pub struct FrameStateSlotBuilder {

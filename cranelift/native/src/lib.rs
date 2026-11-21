@@ -2,15 +2,19 @@
 //! Cranelift to generate code to run on the same machine.
 
 #![deny(missing_docs)]
+#![no_std]
+
+#[cfg(feature = "std")]
+extern crate std;
 
 use cranelift_codegen::isa;
 use cranelift_codegen::settings::Configurable;
 use target_lexicon::Triple;
 
-#[cfg(all(target_arch = "riscv64", target_os = "linux"))]
+#[cfg(all(feature = "std", target_arch = "riscv64", target_os = "linux"))]
 mod riscv;
 
-#[cfg(all(target_arch = "aarch64", target_os = "macos"))]
+#[cfg(all(feature = "std", target_arch = "aarch64", target_os = "macos"))]
 mod macos;
 
 /// Return an `isa` builder configured for the current host
@@ -45,8 +49,12 @@ pub fn builder_with_options(infer_native_flags: bool) -> Result<isa::Builder, &'
 /// Selects the given backend variant specifically; this is
 /// useful when more than one backend exists for a given target
 /// (e.g., on x86-64).
+///
+/// Detection relies on `std`. Without the `std` feature this function leaves
+/// `isa_builder` untouched, i.e. at the architecture's baseline, and it is up
+/// to the embedder to enable any further CPU features it knows are present.
 pub fn infer_native_flags(isa_builder: &mut dyn Configurable) -> Result<(), &'static str> {
-    #[cfg(target_arch = "x86_64")]
+    #[cfg(all(feature = "std", target_arch = "x86_64"))]
     {
         if !std::is_x86_feature_detected!("sse2") {
             return Err("x86 support requires SSE2");
@@ -111,7 +119,7 @@ pub fn infer_native_flags(isa_builder: &mut dyn Configurable) -> Result<(), &'st
         }
     }
 
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(feature = "std", target_arch = "aarch64"))]
     {
         if std::arch::is_aarch64_feature_detected!("lse") {
             isa_builder.enable("has_lse").unwrap();
@@ -148,7 +156,7 @@ pub fn infer_native_flags(isa_builder: &mut dyn Configurable) -> Result<(), &'st
 
     // `is_s390x_feature_detected` is nightly only for now, so use the
     // STORE FACILITY LIST EXTENDED instruction as a temporary measure.
-    #[cfg(target_arch = "s390x")]
+    #[cfg(all(feature = "std", target_arch = "s390x"))]
     {
         let mut facility_list: [u64; 4] = [0; 4];
         unsafe {
@@ -180,7 +188,7 @@ pub fn infer_native_flags(isa_builder: &mut dyn Configurable) -> Result<(), &'st
 
     // `is_riscv_feature_detected` is nightly only for now, use
     // getauxval from the libc crate directly as a temporary measure.
-    #[cfg(all(target_arch = "riscv64", target_os = "linux"))]
+    #[cfg(all(feature = "std", target_arch = "riscv64", target_os = "linux"))]
     {
         // Try both hwcap and cpuinfo
         // HWCAP only returns single letter extensions, cpuinfo returns all of

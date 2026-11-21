@@ -36,4 +36,13 @@ pub mod oom_abort {
 
     pub use self::hash_map::HashMap;
     pub use self::hash_set::HashSet;
+
+    #[cfg(not(feature = "std"))]
+    use hashbrown::DefaultHashBuilder;
+    #[cfg(feature = "std")]
+    use std::hash::RandomState as DefaultHashBuilder;
+
+    /// An `indexmap::IndexMap` whose default hasher is also available without
+    /// the `std` feature.
+    pub type IndexMap<K, V> = indexmap::IndexMap<K, V, DefaultHashBuilder>;
 }

@@ -1,5 +1,5 @@
+use crate::collections::oom_abort::HashMap;
 use crate::prelude::*;
-use std::collections::HashMap;
 use wasm_encoder::{TypeSection, ValType};
 
 /// A simple representation of the type section which automatically intern's

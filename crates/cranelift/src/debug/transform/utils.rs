@@ -1,4 +1,5 @@
 use crate::debug::Reader;
+use crate::prelude::*;
 
 use super::address_transform::AddressTransform;
 use super::expression::{CompiledExpression, FunctionFrameInfo};

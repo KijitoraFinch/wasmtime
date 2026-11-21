@@ -19,12 +19,12 @@
 //! We strive to avoid adding new hand-written methods as much as possible.
 
 use crate::translate::Load;
+use core::hash::{Hash as _, Hasher};
 use cranelift_codegen::{
     cursor::FuncCursor,
     ir::{self, InstBuilder as _},
 };
-use std::collections::HashMap;
-use std::hash::{Hash as _, Hasher};
+use wasmtime_environ::collections::oom_abort::HashMap;
 use wasmtime_environ::{
     BuiltinFunctionIndex, DefinedGlobalIndex, DefinedMemoryIndex, DefinedTableIndex, GetPtrSize,
     ModuleInternedTypeIndex, ModuleTypesBuilder, NUM_COMPONENT_CONTEXT_SLOTS, PtrSize as _,

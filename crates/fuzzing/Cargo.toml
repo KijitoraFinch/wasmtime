@@ -31,7 +31,7 @@ wasmprinter = { workspace = true }
 wasmtime-wast = { workspace = true, features = ['component-model'] }
 wasmtime = { workspace = true, features = ['default', 'winch', 'gc-copying'] }
 wasmtime-core = { workspace = true, features = ['backtrace', 'serde'] }
-wasm-encoder = { workspace = true }
+wasm-encoder = { workspace = true, features = ["std", "component-model"] }
 wasm-smith = { workspace = true, features = ['serde'] }
 wasm-mutate = { workspace = true }
 wasm-spec-interpreter = { path = "./wasm-spec-interpreter", optional = true }

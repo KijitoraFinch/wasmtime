@@ -1,7 +1,8 @@
 use crate::FunctionAddressMap;
 use crate::debug::Compilation;
+use crate::prelude::*;
+use alloc::collections::BTreeMap;
 use gimli::write;
-use std::collections::BTreeMap;
 use wasmtime_environ::{DefinedFuncIndex, FilePos, PrimaryMap, StaticModuleIndex};
 
 pub type GeneratedAddress = usize;
@@ -178,7 +179,7 @@ fn build_function_lookup(
             sorted_ranges.sort();
             index.insert(position, sorted_ranges.into_boxed_slice());
         }
-        active_ranges.retain(|r| ranges[*r].wasm_end.cmp(&wasm_start) != std::cmp::Ordering::Less);
+        active_ranges.retain(|r| ranges[*r].wasm_end.cmp(&wasm_start) != core::cmp::Ordering::Less);
         active_ranges.push(range_index);
         last_wasm_pos = Some(wasm_start);
     }
@@ -666,10 +667,11 @@ impl AddressTransform {
 #[cfg(test)]
 mod tests {
     use super::{AddressTransform, build_function_lookup, get_wasm_code_offset};
+    use crate::prelude::*;
     use crate::{CompiledFunctionMetadata, FunctionAddressMap};
+    use core::mem;
     use cranelift_entity::PrimaryMap;
     use gimli::write::Address;
-    use std::mem;
     use wasmtime_environ::{FilePos, InstructionAddressMap, WasmFileInfo};
 
     #[test]

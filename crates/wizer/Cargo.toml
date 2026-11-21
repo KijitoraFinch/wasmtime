@@ -28,7 +28,7 @@ harness = false
 log = { workspace = true }
 rayon = { workspace = true, optional = true }
 clap = { workspace = true, optional = true }
-wasm-encoder = { workspace = true, features = ['wasmparser'] }
+wasm-encoder = { workspace = true, features = ['std', 'component-model', 'wasmparser'] }
 wasmparser = { workspace = true, features = ['validate', 'features'] }
 wasmprinter = { workspace = true, optional = true }
 wasmtime = { workspace = true }

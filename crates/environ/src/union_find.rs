@@ -236,9 +236,9 @@ impl<K: EntityRef + ReservedValue> UnionFind<K> {
 mod tests {
     use super::*;
     use crate::property_check;
+    use alloc::collections::BTreeSet;
     use cranelift_entity::entity_impl;
     use mutatis::{Mutate, check::CheckResult, mutators as m};
-    use std::collections::BTreeSet;
 
     #[derive(Copy, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Debug)]
     struct E(u32);

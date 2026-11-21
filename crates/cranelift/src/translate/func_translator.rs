@@ -6,6 +6,7 @@
 
 use crate::alias_region::AliasRegions;
 use crate::func_environ::FuncEnvironment;
+use crate::prelude::*;
 use crate::translate::TargetEnvironment;
 use crate::translate::code_translator::{bitcast_wasm_returns, translate_operator};
 use crate::translate::translation_utils::get_vmctx_value_label;

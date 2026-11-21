@@ -10,12 +10,13 @@ use super::range_info_builder::RangeInfoBuilder;
 use super::synthetic::ModuleSyntheticUnit;
 use super::utils::{append_vmctx_info, resolve_die_ref};
 use crate::debug::{Compilation, Reader};
+use crate::prelude::*;
 use cranelift_codegen::ir::Endianness;
 use cranelift_codegen::isa::TargetIsa;
 use gimli::AttributeValue;
 use gimli::write;
-use std::collections::HashSet;
 use wasmtime_environ::StaticModuleIndex;
+use wasmtime_environ::collections::oom_abort::HashSet;
 use wasmtime_environ::error::{Context, Error};
 use wasmtime_versioned_export_macros::versioned_stringify_ident;
 

@@ -1,10 +1,19 @@
+use crate::ClifDir;
 use crate::TRAP_INTERNAL_ASSERT;
 use crate::alias_region::AliasRegions;
 use crate::debug::DwarfSectionRelocTarget;
 use crate::func_environ::FuncEnvironment;
+use crate::prelude::*;
+use crate::sync::Mutex;
 use crate::translate::{FuncTranslator, VmctxLoadChain};
 use crate::{BuiltinFunctionSignatures, builder::LinkOptions, wasm_call_signature};
 use crate::{CompiledFunction, ModuleTextBuilder, array_call_signature};
+use alloc::borrow::Cow;
+use alloc::sync::Arc;
+use core::any::Any;
+use core::cmp;
+use core::mem;
+use core::ops::Range;
 use cranelift_codegen::binemit::CodeOffset;
 use cranelift_codegen::cursor::FuncCursor;
 use cranelift_codegen::inline::InlineCommand;
@@ -26,15 +35,8 @@ use cranelift_entity::PrimaryMap;
 use cranelift_frontend::FunctionBuilder;
 use object::write::{Object, StandardSegment, SymbolId};
 use object::{RelocationEncoding, RelocationFlags, RelocationKind, SectionKind};
-use std::any::Any;
-use std::borrow::Cow;
-use std::cmp;
-use std::collections::HashMap;
-use std::mem;
-use std::ops::Range;
-use std::path;
-use std::sync::{Arc, Mutex};
 use wasmparser::{FuncValidatorAllocations, FunctionBody};
+use wasmtime_environ::collections::oom_abort::HashMap;
 use wasmtime_environ::error::{Context as _, Result};
 use wasmtime_environ::obj::{ELF_WASMTIME_EXCEPTIONS, ELF_WASMTIME_FRAMES};
 use wasmtime_environ::{
@@ -50,6 +52,10 @@ use wasmtime_unwinder::ExceptionTableBuilder;
 pub(crate) mod component;
 
 struct IncrementalCacheContext {
+    #[cfg_attr(
+        not(feature = "std"),
+        expect(dead_code, reason = "the incremental cache requires `std`")
+    )]
     cache_store: Arc<dyn CacheStore>,
     num_hits: usize,
     num_cached: usize,
@@ -88,7 +94,11 @@ pub struct Compiler {
     emit_debug_checks: bool,
     linkopts: LinkOptions,
     cache_store: Option<Arc<dyn CacheStore>>,
-    clif_dir: Option<path::PathBuf>,
+    #[cfg_attr(
+        not(feature = "std"),
+        expect(dead_code, reason = "dumping CLIF to files requires `std`")
+    )]
+    clif_dir: Option<ClifDir>,
     pub(crate) wmemcheck: bool,
 }
 
@@ -127,7 +137,7 @@ impl Compiler {
         cache_store: Option<Arc<dyn CacheStore>>,
         emit_debug_checks: bool,
         linkopts: LinkOptions,
-        clif_dir: Option<path::PathBuf>,
+        clif_dir: Option<ClifDir>,
         wmemcheck: bool,
     ) -> Compiler {
         let _ = wmemcheck;
@@ -472,7 +482,7 @@ fn box_dyn_any_compiler_context(ctx: Option<Box<CompilerContext>>) -> Box<dyn An
 fn box_dyn_any(x: impl Any + Send + Sync) -> Box<dyn Any + Send + Sync> {
     log::trace!(
         "making Box<dyn Any + Send + Sync> of {}",
-        std::any::type_name_of_val(&x)
+        core::any::type_name_of_val(&x)
     );
     let b = Box::new(x);
     let r: &(dyn Any + Sync + Send) = &*b;
@@ -599,9 +609,12 @@ impl wasmtime_environ::Compiler for Compiler {
             compiler.cx.debug_slot_descriptor = Some(slot_builder);
         }
 
-        let timing = cranelift_codegen::timing::take_current();
-        log::debug!("`{symbol}` translated to CLIF in {:?}", timing.total());
-        log::trace!("`{symbol}` timing info\n{timing}");
+        #[cfg(feature = "std")]
+        {
+            let timing = cranelift_codegen::timing::take_current();
+            log::debug!("`{symbol}` translated to CLIF in {:?}", timing.total());
+            log::trace!("`{symbol}` timing info\n{timing}");
+        }
 
         Ok(CompiledFunctionBody {
             code: box_dyn_any_compiler_context(Some(compiler.cx)),
@@ -1097,19 +1110,24 @@ impl InliningCompiler for Compiler {
             compiler.finish(&symbol)?
         };
 
-        let timing = cranelift_codegen::timing::take_current();
-        log::debug!("`{symbol}` compiled in {:?}", timing.total());
-        log::trace!("`{symbol}` timing info\n{timing}");
+        #[cfg(feature = "std")]
+        {
+            let timing = cranelift_codegen::timing::take_current();
+            log::debug!("`{symbol}` compiled in {:?}", timing.total());
+            log::trace!("`{symbol}` timing info\n{timing}");
+        }
 
         func_body.code = box_dyn_any_compiled_function(compiled_func);
         Ok(())
     }
 }
 
+#[cfg(feature = "std")]
 struct CraneliftCacheStore(Arc<dyn CacheStore>);
 
+#[cfg(feature = "std")]
 impl cranelift_codegen::incremental_cache::CacheKvStore for CraneliftCacheStore {
-    fn get(&self, key: &[u8]) -> Option<std::borrow::Cow<'_, [u8]>> {
+    fn get(&self, key: &[u8]) -> Option<alloc::borrow::Cow<'_, [u8]>> {
         self.0.get(key)
     }
     fn insert(&mut self, key: &[u8], val: Vec<u8>) {
@@ -1117,6 +1135,18 @@ impl cranelift_codegen::incremental_cache::CacheKvStore for CraneliftCacheStore 
     }
 }
 
+/// Cranelift's incremental cache is only built with the `std` feature; without
+/// it every function is compiled from scratch.
+#[cfg(not(feature = "std"))]
+fn compile_maybe_cached<'a>(
+    context: &'a mut Context,
+    isa: &dyn TargetIsa,
+    _cache_ctx: Option<&mut IncrementalCacheContext>,
+) -> Result<CompiledCode, CompileError> {
+    compile_uncached(context, isa)
+}
+
+#[cfg(feature = "std")]
 fn compile_maybe_cached<'a>(
     context: &'a mut Context,
     isa: &dyn TargetIsa,
@@ -1682,6 +1712,9 @@ impl FunctionCompiler<'_> {
         let compilation_result =
             compile_maybe_cached(context, isa, self.cx.incremental_cache_ctx.as_mut());
 
+        #[cfg(not(feature = "std"))]
+        let _ = symbol;
+        #[cfg(feature = "std")]
         if let Some(path) = &self.compiler.clif_dir {
             use std::io::Write;
 

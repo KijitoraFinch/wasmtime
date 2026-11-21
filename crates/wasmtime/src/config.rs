@@ -5,7 +5,7 @@ use bitflags::Flags;
 use core::fmt;
 use core::num::{NonZeroU32, NonZeroUsize};
 use core::str::FromStr;
-#[cfg(any(feature = "cranelift", feature = "winch"))]
+#[cfg(all(feature = "std", any(feature = "cranelift", feature = "winch")))]
 use std::path::Path;
 pub use wasmparser::WasmFeatures;
 #[cfg(any(feature = "cranelift", feature = "winch"))]
@@ -212,6 +212,7 @@ struct CompilerConfig {
     flags: crate::hash_map::HashMap<String, UserSpecified>,
     #[cfg(all(feature = "incremental-cache", feature = "cranelift"))]
     cache_store: Option<Arc<dyn CacheStore>>,
+    #[cfg(feature = "std")]
     clif_dir: Option<std::path::PathBuf>,
     wmemcheck: bool,
 }
@@ -232,6 +233,7 @@ impl CompilerConfig {
             flags: Default::default(),
             #[cfg(all(feature = "incremental-cache", feature = "cranelift"))]
             cache_store: None,
+            #[cfg(feature = "std")]
             clif_dir: None,
             wmemcheck: false,
         }
@@ -3041,6 +3043,7 @@ impl Config {
             None | Some(Strategy::Auto) => unreachable!(),
         };
 
+        #[cfg(feature = "std")]
         if let Some(path) = &self.compiler_config_mut().clif_dir {
             compiler.clif_dir(path)?;
         }
@@ -3172,7 +3175,7 @@ impl Config {
     }
 
     /// Enables clif output when compiling a WebAssembly module.
-    #[cfg(any(feature = "cranelift", feature = "winch"))]
+    #[cfg(all(feature = "std", any(feature = "cranelift", feature = "winch")))]
     pub fn emit_clif(&mut self, path: &Path) -> &mut Self {
         self.compiler_config_mut().clif_dir = Some(path.to_path_buf());
         self

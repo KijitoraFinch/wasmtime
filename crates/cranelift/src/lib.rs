@@ -13,6 +13,28 @@
 // See documentation in crates/wasmtime/src/runtime.rs for why this is
 // selectively enabled here.
 #![warn(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+#![no_std]
+
+#[macro_use]
+extern crate alloc;
+#[cfg(feature = "std")]
+extern crate std;
+
+/// The items `std`'s prelude provides that `core`'s does not.
+mod prelude {
+    pub use alloc::borrow::ToOwned;
+    pub use alloc::boxed::Box;
+    pub use alloc::string::{String, ToString};
+    pub use alloc::vec::Vec;
+}
+use crate::prelude::*;
+
+/// Directory that CLIF is dumped into, which requires a filesystem. Without
+/// the `std` feature this is uninhabited, so the option is always `None`.
+#[cfg(feature = "std")]
+pub(crate) type ClifDir = std::path::PathBuf;
+#[cfg(not(feature = "std"))]
+pub(crate) type ClifDir = core::convert::Infallible;
 
 use cranelift_codegen::{
     MachReloc, MachTrap, RelocTarget, binemit,
@@ -33,6 +55,7 @@ pub use builder::builder;
 
 pub mod isa_builder;
 mod obj;
+mod sync;
 pub use obj::*;
 mod compiled_function;
 pub use compiled_function::*;

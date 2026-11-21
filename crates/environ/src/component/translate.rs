@@ -1,4 +1,6 @@
 use crate::Abi;
+use crate::collections::oom_abort::IndexMap;
+use crate::collections::oom_abort::{HashMap, HashSet};
 use crate::component::dfg::AbstractInstantiations;
 use crate::component::*;
 use crate::prelude::*;
@@ -8,11 +10,9 @@ use crate::{
     ModuleInternedTypeIndex, ModuleTranslation, ModuleTypesBuilder, PrimaryMap, ScopeVec, TagIndex,
     Tunables, TypeConvert, WasmHeapType, WasmResult, WasmValType,
 };
+use core::mem;
 use core::str::FromStr;
 use cranelift_entity::{EntityRef, SecondaryMap};
-use indexmap::IndexMap;
-use std::collections::{HashMap, HashSet};
-use std::mem;
 use wasmparser::component_types::{
     AliasableResourceId, ComponentCoreModuleTypeId, ComponentDefinedTypeId, ComponentEntityType,
     ComponentFuncTypeId, ComponentInstanceTypeId, ComponentValType,

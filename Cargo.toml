@@ -142,7 +142,7 @@ termcolor = { workspace = true }
 object = { workspace = true, features = ['std'] }
 wasmtime-test-macros = { path = "crates/test-macros" }
 pulley-interpreter = { workspace = true, features = ["disas"] }
-wasm-encoder = { workspace = true }
+wasm-encoder = { workspace = true, features = ["std", "component-model"] }
 cranelift-native = { workspace = true }
 futures = { workspace = true }
 rand = { workspace = true }
@@ -374,7 +374,7 @@ wasmparser = { version = "0.261.0", default-features = false, features = ['simd'
 wat = "1.261.0"
 wast = "261.0.0"
 wasmprinter = "0.261.0"
-wasm-encoder = "0.261.0"
+wasm-encoder = { version = "0.261.0", default-features = false }
 wasm-smith = "0.261.0"
 wasm-mutate = "0.261.0"
 wit-parser = "0.261.0"

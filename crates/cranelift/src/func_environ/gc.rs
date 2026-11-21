@@ -4,6 +4,7 @@ use crate::TRAP_ARRAY_OUT_OF_BOUNDS;
 use crate::alias_region::GcAccess;
 use crate::bounds_checks::BoundsCheck;
 use crate::func_environ::{CheckedEntity, Extension, FuncEnvironment, stack_switching::fatpointer};
+use crate::prelude::*;
 use crate::translate::{
     Heap, HeapData, MemoryKind, StructFieldsVec, TargetEnvironment, VmctxLoadChain,
 };
